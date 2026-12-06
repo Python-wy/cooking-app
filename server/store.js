@@ -17,35 +17,43 @@ export class SecureStore {
     this.dataDir = dataDir;
     this.masterKey = masterKey; // Buffer 或 hex 字符串
     this.backupDir = backupDir || path.join(dataDir, 'backups');
-    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-    if (!fs.existsSync(this.backupDir)) fs.mkdirSync(this.backupDir, { recursive: true });
+    // 本地模式才需要创建目录（远程模式/Workers 无 fs）
+    if (!remote && typeof fs !== 'undefined' && fs.existsSync) {
+      try { if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true }); } catch (e) {}
+      try { if (!fs.existsSync(this.backupDir)) fs.mkdirSync(this.backupDir, { recursive: true }); } catch (e) {}
+    }
     this._key = Buffer.isBuffer(this.masterKey) ? this.masterKey : Buffer.from(this.masterKey, 'hex');
     if (this._key.length !== 32) {
       throw new Error('主密钥必须为 32 字节（64位hex）');
     }
     this._file = path.join(dataDir, 'db.json');
     this.remote = remote || null; // 远程后端（RemoteStore 实例），可空
-    this._cache = null;           // 内存缓存（解密后的对象），避免重复读远程
+    this._remoteData = null;      // 远程模式内存缓存（加密后的字符串）
+    this._remoteLoaded = false;
   }
 
   // ---------- 远程数据初始同步 ----------
-  // 若配置了远程后端，启动时尝试拉取远程加密数据到本地，保证本地有兜底
+  // 远程模式：把远程加密数据读入内存缓存（Cloudflare Workers 无本地 fs）
   async initRemote() {
     if (!this.remote) return;
     try {
       const remoteRaw = await this.remote.read();
       if (remoteRaw) {
-        fs.writeFileSync(this._file, remoteRaw, 'utf8');
-        console.log('[SecureStore] 已从远程同步数据到本地缓存');
+        this._remoteData = remoteRaw;
+        this._remoteLoaded = true;
+        console.log('[SecureStore] 已从远程加载数据到内存缓存');
       } else {
-        console.log('[SecureStore] 远程无数据，首次启动（本地若有数据将上传）');
-        if (fs.existsSync(this._file)) {
+        // 远程为空：尝试从本地文件上传（仅本地有文件时；Workers 无本地文件则跳过）
+        console.log('[SecureStore] 远程无数据，首次启动');
+        if (typeof fs !== 'undefined' && fs.existsSync && fs.existsSync(this._file)) {
           await this.remote.write(fs.readFileSync(this._file, 'utf8'));
+          this._remoteData = fs.readFileSync(this._file, 'utf8');
+          this._remoteLoaded = true;
           console.log('[SecureStore] 已将本地数据上传到远程');
         }
       }
     } catch (e) {
-      console.warn('[SecureStore] 远程同步失败，使用本地数据：', e.message);
+      console.warn('[SecureStore] 远程同步失败：', e.message);
     }
   }
 
@@ -69,7 +77,13 @@ export class SecureStore {
   }
 
   // ---------- 读写（同步接口，db.js 无需改动） ----------
+  // 远程模式：完全走内存缓存 + 远程异步持久化（Cloudflare Workers 无本地 fs）
+  // 本地模式：读/写本地加密文件（本地开发）
   read() {
+    // 远程模式：数据已在 initRemote 时加载进内存缓存
+    if (this.remote && this._remoteLoaded) {
+      return this._remoteData ? JSON.parse(this._remoteData) : null;
+    }
     if (!fs.existsSync(this._file)) return null;
     const raw = fs.readFileSync(this._file, 'utf8');
     try {
@@ -82,17 +96,20 @@ export class SecureStore {
   write(data) {
     const text = JSON.stringify(data);
     const enc = this._encrypt(text);
-    // 本地兜底缓存（始终写，保证可恢复）
+    // 远程模式：写内存缓存 + 异步持久化到 Supabase（无本地 fs）
+    if (this.remote) {
+      this._remoteData = enc;
+      this._remoteLoaded = true;
+      this.remote.write(enc).catch(err => {
+        console.warn('[SecureStore] 远程写入失败：', err.message);
+      });
+      return;
+    }
+    // 本地模式：写本地加密文件 + 每日备份
     if (fs.existsSync(this._file)) {
       this._backup();
     }
     fs.writeFileSync(this._file, enc, 'utf8');
-    // 远程持久化（异步，不阻塞主流程；失败仅告警）
-    if (this.remote) {
-      this.remote.write(enc).catch(err => {
-        console.warn('[SecureStore] 远程写入失败：', err.message);
-      });
-    }
   }
 
   _backup() {

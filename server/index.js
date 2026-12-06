@@ -14,11 +14,17 @@ import { RemoteStore } from './remote.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
+// Workers 环境标记：只在 Cloudflare 明确设置 WORKERS=1 时启用（避免本地测试误判）
+const IS_WORKERS = process.env.WORKERS === '1';
 
 // 主密钥：优先从环境变量读取；否则生成并持久化（开发用）
 function getMasterKey() {
-  const keyFile = path.join(DATA_DIR, '.masterkey');
   if (process.env.MASTER_KEY) return Buffer.from(process.env.MASTER_KEY, 'hex');
+  // Workers 环境：必须通过 MASTER_KEY 环境变量提供（无本地文件）
+  if (IS_WORKERS) {
+    throw new Error('Workers 环境必须设置 MASTER_KEY 环境变量');
+  }
+  const keyFile = path.join(DATA_DIR, '.masterkey');
   if (fs.existsSync(keyFile)) return Buffer.from(fs.readFileSync(keyFile, 'utf8').trim(), 'hex');
   const key = randomBytes(32);
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -48,12 +54,15 @@ seedPlatformRecipes(db);
 
 const app = express();
 app.use(express.json({ limit: '10mb' }));
-app.use(express.static(path.join(ROOT, 'public')));
-// 用户上传文件目录：本地默认 public/uploads（已被 public 静态服务覆盖）；
-// 生产环境通过 UPLOAD_DIR 环境变量指向持久磁盘，单独挂载 /uploads 路由
+
+// 本地上传目录（模块级，本地模式用；Workers 环境不用）
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(ROOT, 'public', 'uploads');
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-app.use('/uploads', express.static(UPLOAD_DIR));
+
+if (!IS_WORKERS) {
+  app.use(express.static(path.join(ROOT, 'public')));
+  if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  app.use('/uploads', express.static(UPLOAD_DIR));
+}
 
 // ============ 工具 ============
 function auth(req) {
@@ -181,6 +190,10 @@ app.post('/api/upload', (req, res) => {
       }
 
       // 本地模式：写入 public/uploads（本地开发）
+      // Workers 环境无本地磁盘，此处不会执行（remote 为空时 Workers 不应启用）
+      if (IS_WORKERS) {
+        return fail(res, 500, '未配置远程存储，无法上传');
+      }
       const full = path.join(UPLOAD_DIR, dest);
       fs.writeFileSync(full, parsed.buffer);
       ok(res, { url: '/uploads/' + dest, filename: safeName, size: parsed.buffer.length });
