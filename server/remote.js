@@ -61,14 +61,15 @@ export class RemoteStore {
     return true;
   }
 
-  // ---------- 图片（上传到 uploads 桶） ----------
-  async uploadImage(buffer, filename) {
+  // ---------- 图片（上传到桶，二进制直传） ----------
+  async uploadImage(buffer, filename, mimeType = 'application/octet-stream') {
     const dest = filename;
     const res = await fetch(`${this.url}/storage/v1/object/${this.bucket}/${dest}`, {
-      method: 'POST', headers: this._headers,
-      body: JSON.stringify({ contentType: 'application/octet-stream', data: buffer.toString('base64') })
+      method: 'POST',
+      headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': mimeType },
+      body: new Uint8Array(buffer)  // 二进制直传，最兼容
     });
-    if (!res.ok) throw new Error('图片上传失败: ' + res.status);
+    if (!res.ok) throw new Error('图片上传失败: ' + res.status + ' ' + (await res.text()).slice(0, 200));
     return `${this.url}/storage/v1/object/public/${this.bucket}/${dest}`;
   }
 
