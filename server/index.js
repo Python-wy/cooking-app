@@ -9,6 +9,7 @@ import { createDB } from './db.js';
 import { seedPlatformRecipes } from './seed.js';
 import { calculateNutrition } from './nutrition.js';
 import { recommend } from './recommend.js';
+import { RemoteStore } from './remote.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -25,7 +26,21 @@ function getMasterKey() {
   return key;
 }
 
-const store = new SecureStore({ dataDir: DATA_DIR, masterKey: getMasterKey() });
+// 远程存储：配置了 SUPABASE_URL / SUPABASE_KEY 时启用（生产环境持久化数据+图片）
+function getRemoteStore() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_KEY;
+  if (!url || !key) return null;
+  return new RemoteStore({
+    url,
+    key,
+    bucket: process.env.SUPABASE_BUCKET || 'cooking',
+    file: process.env.SUPABASE_FILE || 'db.json.enc'
+  });
+}
+
+const remote = getRemoteStore();
+const store = new SecureStore({ dataDir: DATA_DIR, masterKey: getMasterKey(), remote });
 const db = createDB(store);
 
 // 首次启动时自动写入平台菜谱种子数据
@@ -451,11 +466,18 @@ const PORT = process.env.PORT || 3000;
 let server = null;
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMain) {
-  server = app.listen(PORT, () => {
-    console.log(`做菜App 后端已启动: http://localhost:${PORT}`);
-    console.log(`数据目录: ${DATA_DIR}`);
-    console.log(`当前数据版本: ${db.currentVersion()}`);
+  // 先同步远程数据（若有），再启动监听
+  store.initRemote().then(() => {
+    server = app.listen(PORT, () => {
+      console.log(`做菜App 后端已启动: http://localhost:${PORT}`);
+      console.log(`数据目录: ${DATA_DIR}`);
+      console.log(`当前数据版本: ${db.currentVersion()}`);
+      console.log(`远程存储: ${remote ? '已启用 (Supabase)' : '未启用 (本地文件)'}`);
+    });
+  }).catch(err => {
+    console.error('启动失败：远程存储初始化出错', err);
+    process.exit(1);
   });
 }
 
-export { app, server, db, store };
+export { app, server, db, store, remote };
