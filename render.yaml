@@ -12,12 +12,12 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      # 数据加密主密钥（32字节 hex，generateValue 自动生成，不可更改）
+      # 数据加密主密钥（32字节hex，固定强随机值，⚠️不可更改否则旧数据无法解密）
       - key: MASTER_KEY
-        generateValue: true
-      # 后台管理令牌
+        value: "2ac037f799fd00641de1e7d6b826355f6f7a42773ecc8c31936cb66ea658b85f"
+      # 后台管理令牌（强随机）
       - key: ADMIN_TOKEN
-        generateValue: true
+        value: "fba224496d4cc691fede0b6fb094edf6"
       # Node 版本
       - key: NODE_VERSION
         value: "20.18.0"
