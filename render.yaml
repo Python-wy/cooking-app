@@ -21,8 +21,12 @@ services:
       # Node 版本
       - key: NODE_VERSION
         value: "20.18.0"
-    # 持久磁盘：存储加密数据库和用户上传图片
-    disk:
-      name: cooking-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
+      # Supabase 远程持久化（数据 + 图片，免费方案不依赖 Render 磁盘）
+      - key: SUPABASE_URL
+        value: "https://ciycurrpnensfdponnmk.supabase.co"
+      - key: SUPABASE_KEY
+        value: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpeWN1cnJwbmVuc2ZkcG9ubm1rIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NjU0NDAxNywiZXhwIjoyMTEyMTIwMDE3fQ.QlI6VzIYmWgFf8j4_uzX-IaS13GUi5fxHKR1qTp4Ah8"
+      - key: SUPABASE_BUCKET
+        value: "cooking"
+      - key: SUPABASE_FILE
+        value: "db.json.enc"

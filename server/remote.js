@@ -50,12 +50,13 @@ export class RemoteStore {
   }
 
   async write(text) {
-    // 使用 upload 覆盖写
+    // 二进制直传覆盖写（与 Supabase Storage API 匹配）
     const res = await fetch(`${this.url}/storage/v1/object/${this.bucket}/${this.file}`, {
-      method: 'POST', headers: this._headers,
-      body: JSON.stringify({ contentType: 'application/octet-stream', data: text })
+      method: 'POST',
+      headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'application/octet-stream' },
+      body: new TextEncoder().encode(text)
     });
-    if (!res.ok && res.status !== 400) {
+    if (!res.ok) {
       throw new Error('写入远程数据失败: ' + res.status + ' ' + (await res.text()).slice(0, 200));
     }
     return true;
