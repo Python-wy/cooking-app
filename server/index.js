@@ -1,4 +1,4 @@
-// 做菜App 后端服务入口
+// 厨之宝 后端服务入口
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
@@ -495,7 +495,7 @@ if (isMain) {
   // 先同步远程数据（若有），再启动监听
   store.initRemote().then(() => {
     server = app.listen(PORT, () => {
-      console.log(`做菜App 后端已启动: http://localhost:${PORT}`);
+      console.log(`厨之宝 后端已启动: http://localhost:${PORT}`);
       console.log(`数据目录: ${DATA_DIR}`);
       console.log(`当前数据版本: ${db.currentVersion()}`);
       console.log(`远程存储: ${remote ? '已启用 (Supabase)' : '未启用 (本地文件)'}`);

@@ -53,7 +53,7 @@ test('首页 HTML 可加载', async () => {
   const res = await fetch(`${BASE()}/`);
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.ok(html.includes('做菜'));
+  assert.ok(html.includes('厨之宝'));
   assert.ok(html.includes('tabbar'));
   assert.ok(html.includes('app.js'));
 });
@@ -81,7 +81,7 @@ test('manifest 可加载', async () => {
   const res = await fetch(`${BASE()}/manifest.json`);
   assert.equal(res.status, 200);
   const m = await res.json();
-  assert.equal(m.name, '做菜 - 菜谱App');
+  assert.equal(m.name, '厨之宝 - 菜谱App');
   assert.equal(m.display, 'standalone');
 });
 
