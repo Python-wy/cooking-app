@@ -1,4 +1,4 @@
-// 做菜App 前端逻辑 —— SPA + API + 实时同步
+// 厨之宝 前端逻辑 —— SPA + API + 实时同步
 (function () {
   'use strict';
 
@@ -72,7 +72,7 @@
 
   function setTitle(t) {
     // 新布局 header 为搜索栏，标题改到浏览器标签
-    document.title = t + ' - 做菜';
+    document.title = t + ' - 厨之宝';
   }
   function showBack(cb) {
     // 在 view 顶部插入/移除返回条
@@ -131,7 +131,7 @@
 
   // ============ 渲染：首页 ============
   async function renderHome() {
-    setTitle('做菜');
+    setTitle('厨之宝');
     showBack(null);
 
     // 并行加载：热门菜谱 + AI 推荐

@@ -1,7 +1,7 @@
 {
-  "name": "做菜 - 菜谱App",
-  "short_name": "做菜",
-  "description": "做菜App - 浏览、搜索、收藏菜谱，创建自己的拿手菜",
+  "name": "厨之宝 - 菜谱App",
+  "short_name": "厨之宝",
+  "description": "厨之宝 - 浏览、搜索、收藏菜谱，创建自己的拿手菜",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f6f4",

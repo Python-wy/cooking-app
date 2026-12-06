@@ -1,9 +1,9 @@
 {
   "appId": "com.cookingapp.recipes",
-  "appName": "做菜App",
+  "appName": "厨之宝",
   "webDir": "public",
   "server": {
-    "url": "https://YOUR-SERVER-URL",
-    "cleartext": false
+    "url": "http://47.97.211.96:3000",
+    "cleartext": true
   }
 }
