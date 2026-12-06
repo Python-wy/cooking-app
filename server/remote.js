@@ -50,9 +50,9 @@ export class RemoteStore {
   }
 
   async write(text) {
-    // 二进制直传覆盖写（与 Supabase Storage API 匹配）
+    // 二进制直传覆盖写（Supabase Storage 用 PUT 覆盖已存在对象）
     const res = await fetch(`${this.url}/storage/v1/object/${this.bucket}/${this.file}`, {
-      method: 'POST',
+      method: 'PUT',
       headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'application/octet-stream' },
       body: new TextEncoder().encode(text)
     });
@@ -66,7 +66,7 @@ export class RemoteStore {
   async uploadImage(buffer, filename, mimeType = 'application/octet-stream') {
     const dest = filename;
     const res = await fetch(`${this.url}/storage/v1/object/${this.bucket}/${dest}`, {
-      method: 'POST',
+      method: 'PUT',
       headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': mimeType },
       body: new Uint8Array(buffer)  // 二进制直传，最兼容
     });
