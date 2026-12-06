@@ -165,12 +165,22 @@ app.post('/api/upload', (req, res) => {
   // 手动收集原始 body
   const chunks = [];
   req.on('data', c => chunks.push(c));
-  req.on('end', () => {
+  req.on('end', async () => {
     try {
       const parsed = parseMultipart(Buffer.concat(chunks));
       if (parsed.error) return fail(res, 400, parsed.error);
       const safeName = parsed.filename.replace(/[^\w.\-]/g, '_');
       const dest = `${randomBytes(12).toString('hex')}-${safeName}`;
+
+      // 配置了 Supabase：图片直接上传到 Supabase Storage，返回公共 URL（Vercel/无本地磁盘环境必需）
+      if (remote) {
+        const mime = parsed.ext ? ('image/' + parsed.ext) : 'application/octet-stream';
+        const publicUrl = await remote.uploadImage(parsed.buffer, dest, mime);
+        ok(res, { url: publicUrl, filename: safeName, size: parsed.buffer.length, remote: true });
+        return;
+      }
+
+      // 本地模式：写入 public/uploads（本地开发）
       const full = path.join(UPLOAD_DIR, dest);
       fs.writeFileSync(full, parsed.buffer);
       ok(res, { url: '/uploads/' + dest, filename: safeName, size: parsed.buffer.length });
@@ -187,7 +197,10 @@ app.post('/api/users/me/avatar', (req, res) => {
   if (!user) return fail(res, 401, '请先登录');
   const { avatar } = req.body || {};
   if (!avatar || typeof avatar !== 'string') return fail(res, 400, '缺少头像地址');
-  if (!/^\/(uploads|images)\//.test(avatar)) return fail(res, 400, '头像地址无效');
+  // 允许本地相对路径（/uploads/、/images/）或 Supabase 公共 URL
+  const valid = /^\/(uploads|images)\//.test(avatar)
+    || /^https:\/\/[^\s]+\.supabase\.co\//.test(avatar);
+  if (!valid) return fail(res, 400, '头像地址无效');
   const u = db.updateUserAvatar(user.id, avatar);
   if (!u) return fail(res, 404, '用户不存在');
   ok(res, u);
