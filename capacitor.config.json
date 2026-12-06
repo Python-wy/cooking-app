@@ -1,0 +1,9 @@
+{
+  "appId": "com.cookingapp.recipes",
+  "appName": "做菜App",
+  "webDir": "public",
+  "server": {
+    "url": "https://YOUR-SERVER-URL",
+    "cleartext": false
+  }
+}

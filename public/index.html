@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0E0E10">
+  <title>做菜 - 菜谱App</title>
+  <link rel="manifest" href="/manifest.json">
+  <!-- 高级感字体：Playfair Display 标题 / Noto Sans SC 正文 / Space Mono 数字 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome 专业图标库（禁止 emoji 图标） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部栏：搜索 + 菜单 + 通知（参考截图顶部） -->
+    <header class="header" id="header">
+      <button class="icon-btn" id="menuBtn" aria-label="菜单"><i class="fas fa-bars"></i></button>
+      <div class="search-pill">
+        <i class="fas fa-search"></i>
+        <input id="globalSearch" placeholder="搜索菜谱..." autocomplete="off">
+      </div>
+      <button class="icon-btn" id="notifBtn" aria-label="通知"><i class="fas fa-bell"></i></button>
+      <button class="icon-btn avatar-btn" id="headerAvatar" aria-label="我的" title="我的" onclick="go('profile')"><i class="fas fa-user"></i></button>
+      <button class="icon-btn" id="themeToggle" aria-label="切换主题" title="切换主题"><i class="fas fa-moon"></i></button>
+    </header>
+
+    <!-- 页面容器 -->
+    <main id="view" class="view"></main>
+
+    <!-- 底部 Tab 导航：中央加号按钮（参考截图） -->
+    <nav class="tabbar" id="tabbar">
+      <button class="tab" data-page="home">
+        <span class="tab-icon"><i class="fas fa-home"></i></span>
+        <span class="tab-label">首页</span>
+      </button>
+      <button class="tab" data-page="menu">
+        <span class="tab-icon"><i class="fas fa-utensils"></i></span>
+        <span class="tab-label">菜单</span>
+      </button>
+      <button class="tab tab-add" id="addBtn" aria-label="创建菜谱">
+        <span class="add-icon"><i class="fas fa-plus"></i></span>
+      </button>
+      <button class="tab" data-page="favorites">
+        <span class="tab-icon"><i class="fas fa-star"></i></span>
+        <span class="tab-label">收藏</span>
+      </button>
+      <button class="tab" data-page="profile">
+        <span class="tab-icon"><i class="fas fa-user"></i></span>
+        <span class="tab-label">我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 模态框 -->
+  <div id="modal" class="modal hidden"></div>
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

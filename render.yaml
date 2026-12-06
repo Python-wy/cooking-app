@@ -1,0 +1,28 @@
+# Render 部署配置
+# 文档：https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: cooking-app
+    runtime: node
+    plan: free
+    # repo: https://github.com/你的用户名/cooking-app
+    # branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # 数据加密主密钥（32字节 hex，generateValue 自动生成，不可更改）
+      - key: MASTER_KEY
+        generateValue: true
+      # 后台管理令牌
+      - key: ADMIN_TOKEN
+        generateValue: true
+      # Node 版本
+      - key: NODE_VERSION
+        value: "20.18.0"
+    # 持久磁盘：存储加密数据库和用户上传图片
+    disk:
+      name: cooking-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

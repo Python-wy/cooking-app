@@ -1,0 +1,20 @@
+{
+  "name": "cooking-app",
+  "version": "1.0.0",
+  "description": "做菜App - App与网页双端，云端实时同步 + 加密存储",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "express": "^4.22.3"
+  }
+}

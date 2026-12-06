@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+
+# 本地加密数据与密钥（部署后由 Render 持久磁盘存储，不入仓库）
+data/
+*.masterkey
+public/uploads/
+
+# 本地构建产物
+android/
+*.apk
+
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# 调试文件
+server.log
+*.pid

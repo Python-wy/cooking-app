@@ -1,0 +1,627 @@
+/* 做菜App —— Luxury/refined 深色高级感设计
+   Scene: Operate（移动优先）
+   配色: 深炭黑背景 + 暖红强调 + 暖金点缀
+   字体: Playfair Display(标题) / Noto Sans SC(正文) / Space Mono(数字)
+*/
+
+:root {
+  /* 主色板 */
+  --primary: #E8563F;         /* 暖红强调 */
+  --primary-dark: #C94430;
+  --gold: #C9A87C;            /* 暖金点缀 */
+  --bg: #0E0E10;              /* 深炭黑背景 */
+  --bg-elev: #141417;         /* 抬升背景 */
+  --card: #1A1A1E;            /* 卡片 */
+  --card-hover: #222227;
+  --text: #F5F3F0;            /* 米白主文字 */
+  --text-muted: #8A8782;      /* 灰辅助 */
+  --border: #2A2A30;
+  --danger: #E53935;
+  --success: #4CAF7D;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  --shadow-card: 0 2px 12px rgba(0,0,0,.3);
+}
+
+/* 浅色主题（跟随系统或手动切换，保持高级感） */
+[data-theme="light"] {
+  --primary: #D9482F;
+  --primary-dark: #C94430;
+  --gold: #B08A5A;
+  --bg: #F4F2EE;
+  --bg-elev: #ECE9E3;
+  --card: #FFFFFF;
+  --card-hover: #F7F5F1;
+  --text: #1E1C1A;
+  --text-muted: #7A756D;
+  --border: #E2DED6;
+  --shadow: 0 4px 24px rgba(60,50,40,.12);
+  --shadow-card: 0 2px 12px rgba(60,50,40,.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition: background .3s, color .3s;
+}
+
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+}
+
+/* ============ 顶部栏（搜索胶囊） ============ */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid transparent;
+}
+.icon-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 50%; width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text); font-size: 15px; cursor: pointer;
+  transition: background .2s, transform .15s;
+  flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--card-hover); transform: scale(1.04); }
+.search-pill {
+  flex: 1; display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; padding: 9px 16px;
+}
+.search-pill i { color: var(--text-muted); font-size: 13px; }
+.search-pill input {
+  flex: 1; border: none; background: none; outline: none;
+  color: var(--text); font-size: 14px; font-family: inherit;
+}
+.search-pill input::placeholder { color: var(--text-muted); }
+
+/* ============ 分类 Tab（参考截图：关注/推荐/减脂...） ============ */
+.cat-tabs {
+  display: flex; gap: 4px; overflow-x: auto;
+  padding: 4px 16px 12px;
+  scrollbar-width: none;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  white-space: nowrap; background: none; border: none;
+  color: var(--text-muted); font-size: 15px; font-weight: 500;
+  padding: 8px 14px; cursor: pointer; position: relative;
+  font-family: inherit; transition: color .2s;
+}
+.cat-tab.active { color: var(--text); font-weight: 700; }
+.cat-tab.active::after {
+  content: ''; position: absolute; left: 50%; bottom: 0;
+  transform: translateX(-50%);
+  width: 20px; height: 3px; background: var(--primary); border-radius: 2px;
+}
+
+/* ============ 页面容器 ============ */
+.view { flex: 1; padding: 0 16px 90px; overflow-y: auto; }
+
+/* 返回条 */
+.back-bar { margin: 8px 0 12px; }
+
+/* ============ 焦点横幅（参考截图：早餐马拉松） ============ */
+.hero-banner {
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(120deg, #E8563F, #D9482F 60%, #C0392B);
+  border-radius: var(--radius);
+  padding: 16px 20px; margin-bottom: 20px;
+  color: #fff; box-shadow: 0 8px 24px rgba(217,72,47,.35);
+  position: relative; overflow: hidden;
+}
+.hero-banner::before {
+  content: ''; position: absolute; right: -20px; top: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,.08);
+}
+.hero-banner .hero-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+.hero-banner .hero-sub { font-size: 12px; opacity: .9; margin-top: 2px; }
+.hero-banner .hero-badge { background: rgba(255,255,255,.18); border-radius: 20px; padding: 6px 12px; font-size: 11px; display: flex; align-items: center; gap: 5px; }
+
+/* ============ 区块标题 ============ */
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 20px 0 12px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700; color: var(--text);
+}
+.section-link { font-size: 12px; color: var(--text-muted); cursor: pointer; }
+.section-link:hover { color: var(--primary); }
+
+/* ============ 双列瀑布流卡片 ============ */
+.feed-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.recipe-card {
+  background: var(--card); border-radius: var(--radius-sm);
+  overflow: hidden; cursor: pointer;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.recipe-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary); }
+.recipe-img {
+  height: 130px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #3A2A24, #2A2226);
+}
+.recipe-img img { width: 100%; height: 100%; object-fit: cover; }
+.recipe-img .ph {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 40px; color: rgba(245,243,240,.85);
+}
+.recipe-img .tag {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(14,14,16,.7); color: #fff; font-size: 10px;
+  padding: 3px 8px; border-radius: 20px; backdrop-filter: blur(4px);
+}
+.recipe-body { padding: 10px 12px 12px; }
+.recipe-body h3 {
+  font-size: 14px; font-weight: 700; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-bottom: 6px;
+}
+.recipe-meta { display: flex; align-items: center; justify-content: space-between; }
+.recipe-meta .cat { font-size: 11px; color: var(--gold); font-weight: 500; }
+.fav-btn {
+  background: none; border: none; font-size: 15px; cursor: pointer;
+  color: var(--text-muted); transition: color .2s, transform .2s;
+}
+.fav-btn.faved { color: var(--primary); }
+.fav-btn:hover { transform: scale(1.2); }
+
+/* ============ 底部 Tab（中央加号） ============ */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  max-width: 520px; margin: 0 auto;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0));
+  z-index: 100;
+}
+.tab {
+  flex: 1; background: none; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--text-muted); transition: color .2s; font-family: inherit;
+}
+.tab .tab-icon { font-size: 19px; }
+.tab .tab-label { font-size: 10px; font-weight: 500; }
+.tab.active { color: var(--primary); }
+.tab-add { flex: 1; }
+.add-icon {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, #E8563F, #C0392B);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; box-shadow: 0 6px 16px rgba(217,72,47,.45);
+  transition: transform .2s;
+}
+.add-icon:hover { transform: scale(1.08) rotate(90deg); }
+
+/* ============ 营养卡片 ============ */
+.nutri-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.nutri-item {
+  text-align: center; padding: 12px 4px; background: var(--bg);
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+}
+.nutri-item .val { font-family: 'Space Mono', monospace; font-size: 19px; font-weight: 700; color: var(--primary); }
+.nutri-item .label { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+
+/* ============ 评论 ============ */
+.comment-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.comment-item .c-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+.comment-item .c-body { margin-top: 4px; font-size: 14px; line-height: 1.6; }
+.comment-item .reply-btn { font-size: 12px; color: var(--primary); background: none; border: none; cursor: pointer; margin-top: 4px; }
+
+/* ============ 点赞/分享按钮 ============ */
+.social-row { display: flex; gap: 10px; margin-top: 14px; }
+.like-btn, .share-btn {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 22px; padding: 9px; font-size: 13px; cursor: pointer;
+  color: var(--text); font-family: inherit; transition: all .2s;
+}
+.like-btn.liked { background: rgba(232,86,63,.15); border-color: var(--primary); color: var(--primary); }
+.share-btn:hover, .like-btn:hover { border-color: var(--primary); }
+
+/* ============ Feed 动态 ============ */
+.feed-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.feed-item .f-icon { font-size: 18px; color: var(--primary); }
+.feed-item .f-body { flex: 1; font-size: 14px; line-height: 1.6; }
+.feed-item .f-time { font-size: 11px; color: var(--text-muted); }
+
+/* ============ 卡片（通用） ============ */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+}
+.card-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+
+/* ============ 按钮 ============ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--primary); color: #fff; border: none;
+  border-radius: 12px; padding: 12px 20px; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: opacity .2s, transform .15s; font-family: inherit;
+}
+.btn:hover { opacity: .92; transform: translateY(-1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-block { width: 100%; }
+.btn-ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: var(--danger); }
+.btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+
+/* ============ 表单 ============ */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+.field input, .field textarea, .field select {
+  width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 12px; font-size: 15px; background: var(--bg); color: var(--text);
+  font-family: inherit;
+}
+.field input:focus, .field textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+.field textarea { min-height: 80px; resize: vertical; }
+
+/* ============ 分类 chips（菜单页） ============ */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  white-space: nowrap; padding: 7px 14px; border-radius: 20px;
+  background: var(--card); border: 1px solid var(--border); font-size: 13px; cursor: pointer;
+  color: var(--text-muted); transition: all .2s; font-family: inherit;
+}
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ============ 搜索栏（菜单页内） ============ */
+.searchbar { display: flex; gap: 8px; margin-bottom: 14px; }
+.searchbar input {
+  flex: 1; padding: 11px 16px; border: 1px solid var(--border); border-radius: 24px;
+  font-size: 14px; background: var(--card); color: var(--text); font-family: inherit;
+}
+.searchbar .btn { padding: 10px 16px; }
+
+/* ============ 模态框 ============ */
+.modal {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal.hidden { display: none; }
+.modal-box {
+  background: var(--card); border-radius: 20px; width: 100%; max-width: 420px;
+  max-height: 88vh; overflow-y: auto; padding: 24px;
+  box-shadow: var(--shadow); position: relative;
+}
+.modal-box h2 { font-family: 'Playfair Display', serif; font-size: 21px; margin-bottom: 4px; }
+.modal-box .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions .btn { flex: 1; }
+.modal-close {
+  position: absolute; top: 14px; right: 16px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 50%; width: 30px; height: 30px;
+  font-size: 14px; color: var(--text-muted); cursor: pointer;
+}
+
+/* ============ Toast ============ */
+.toast {
+  position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.85); color: #fff; padding: 10px 20px;
+  border-radius: 24px; font-size: 14px; z-index: 2000; transition: opacity .3s;
+  max-width: 80%; text-align: center; backdrop-filter: blur(4px);
+}
+.toast.hidden { opacity: 0; pointer-events: none; }
+.toast.error { background: rgba(229,57,53,.92); }
+.toast.success { background: rgba(76,175,125,.92); }
+
+/* ============ 空状态 ============ */
+.empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty .icon { font-size: 40px; margin-bottom: 12px; }
+.empty p { font-size: 14px; line-height: 1.7; }
+
+/* ============ 个人中心 ============ */
+.profile-head {
+  text-align: center; padding: 32px 16px; background: var(--card);
+  border-radius: var(--radius); margin-bottom: 16px; border: 1px solid var(--border);
+}
+.profile-head .avatar {
+  width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 10px;
+  background: linear-gradient(135deg, #E8563F, #C9A87C);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; color: #fff;
+}
+.profile-head h2 { font-family: 'Playfair Display', serif; font-size: 20px; }
+.profile-head p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+/* 头像上传 + 顶部头像按钮 */
+.avatar-lg { width: 92px !important; height: 92px !important; font-size: 38px !important; }
+.avatar-lg img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar-upload { margin-top: 10px; display: inline-flex; gap: 6px; align-items: center; }
+.avatar-btn { overflow: hidden; }
+.avatar-btn img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: block; }
+.avatar-btn i { font-size: 15px; }
+
+/* ============ 我的菜谱（横向信息卡片） ============ */
+.my-recipes-grid { display: flex; flex-direction: column; gap: 12px; }
+.my-recipe-card {
+  display: flex; gap: 14px; align-items: stretch;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+  transition: background .22s ease, border-color .22s ease, transform .22s ease;
+}
+.my-recipe-card:hover {
+  background: var(--card-hover); border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.my-thumb {
+  flex: none; width: 84px; height: 84px; border-radius: 12px;
+  overflow: hidden; cursor: pointer; position: relative;
+  background: linear-gradient(135deg, rgba(201,168,124,.16), rgba(201,168,124,.06));
+  display: flex; align-items: center; justify-content: center;
+}
+.my-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.my-thumb-ph { font-size: 30px; color: var(--gold); opacity: .85; }
+.my-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.my-info h4 {
+  font-family: 'Playfair Display', serif; font-size: 15.5px; font-weight: 600;
+  color: var(--text); cursor: pointer; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.my-info h4:hover { color: var(--primary); }
+.my-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.my-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; padding: 3px 8px; border-radius: 10px; line-height: 1;
+}
+.my-tag .tool-svg { width: 12px; height: 12px; }
+.my-tag.cat {
+  background: rgba(232,86,63,.12); color: var(--primary); font-weight: 500;
+}
+.my-tag.tool {
+  background: rgba(201,168,124,.1); color: var(--gold);
+}
+.my-meta {
+  display: flex; gap: 14px; font-size: 11.5px; color: var(--text-muted);
+  align-items: center; margin-top: auto;
+}
+.my-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.my-meta i { font-size: 10.5px; }
+.my-actions {
+  display: flex; gap: 6px; margin-top: 8px;
+  padding-top: 8px; border-top: 1px solid var(--border);
+}
+.my-act {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 4px; border-radius: 8px; cursor: pointer;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 11.5px; font-weight: 500;
+  transition: all .2s ease; font-family: inherit;
+}
+.my-act i { font-size: 11px; }
+.my-act:hover { background: var(--bg-elev); border-color: var(--gold); color: var(--gold); }
+.my-act.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+/* 空状态 */
+.my-empty {
+  text-align: center; padding: 32px 16px; color: var(--text-muted);
+  background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius-sm);
+}
+.my-empty-ico {
+  display: block; font-size: 34px; color: var(--gold); opacity: .5; margin-bottom: 10px;
+}
+.my-empty p { font-size: 13px; line-height: 1.6; }
+
+/* ============ 菜品图片选择器 */
+.img-picker { display: flex; align-items: center; gap: 14px; }
+.img-picker-preview {
+  width: 88px; height: 88px; border-radius: 12px; overflow: hidden; flex: none;
+  background: var(--card); border: 1px dashed var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 30px;
+}
+.img-picker-preview img { width: 100%; height: 100%; object-fit: cover; }
+.img-picker-actions { display: flex; flex-direction: column; gap: 6px; }
+
+/* ============ 详情 ============ */
+.detail-hero { border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; position: relative; }
+.detail-hero .recipe-img { height: 220px; }
+.detail-hero .recipe-img .ph { font-size: 70px; }
+.section-title-block { margin: 18px 0 10px; }
+.ing-list { list-style: none; }
+.ing-list li {
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; font-size: 14px;
+}
+.step-list { list-style: none; counter-reset: step; }
+.step-list li {
+  counter-increment: step; position: relative;
+  padding: 0 0 18px 40px; font-size: 14px; line-height: 1.7;
+}
+/* 步骤之间的细分隔线，让每一步的边界更清晰 */
+.step-list li + li { border-top: 1px solid var(--border); padding-top: 18px; }
+.step-list li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; background: var(--primary); color: #fff;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700;
+}
+/* 步骤内容纵向堆叠：图独占一行，文字在下方占满宽度（不再与图片挤在同一行内联流） */
+.step-item { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+/* 步骤配图（详情页）—— 原始比例自适应，点击无损放大 */
+.step-item .step-img {
+  display: block; width: 100%; max-width: 340px; max-height: 320px;
+  border-radius: 12px;
+  border: 1px solid var(--border); overflow: hidden;
+  cursor: zoom-in; background: var(--bg-elev);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.step-item .step-img:hover { border-color: var(--primary); transform: translateY(-1px); }
+.step-item .step-img img {
+  display: block; width: 100%; max-height: 320px;
+  object-fit: contain;  /* 保持原始比例，不裁切 */
+}
+/* 步骤文字：独占一行、左对齐、正常换行，避免被图片挤压成碎行 */
+.step-item .step-text {
+  display: block; width: 100%;
+  font-size: 14.5px; line-height: 1.8; color: var(--text);
+  word-break: break-word; white-space: normal;
+}
+
+/* ============ 图片灯箱（无损放大查看原图） ============ */
+.lightbox {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,.88); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; opacity: 0; transition: opacity .25s ease;
+}
+.lightbox.show { opacity: 1; }
+.lightbox img {
+  max-width: 100%; max-height: 92vh; object-fit: contain;
+  border-radius: 8px; box-shadow: 0 12px 48px rgba(0,0,0,.6);
+  transform: scale(.96); transition: transform .25s ease;
+}
+.lightbox.show img { transform: scale(1); }
+.lightbox-close {
+  position: absolute; top: 20px; right: 24px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255,255,255,.12); color: #fff; border: none;
+  font-size: 18px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: background .2s ease;
+}
+.lightbox-close:hover { background: var(--danger); }
+.lightbox-caption {
+  position: absolute; bottom: 24px; left: 0; right: 0;
+  text-align: center; color: rgba(255,255,255,.75); font-size: 13px;
+}
+
+/* ============ 步骤编辑器（每步可附图片） ============ */
+.step-row {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px;
+}
+.step-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 12px; font-weight: 700;
+}
+.step-row-actions { display: flex; align-items: center; gap: 8px; }
+.step-img-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--gold); cursor: pointer;
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px;
+  transition: border-color .2s ease, color .2s ease;
+}
+.step-img-btn:hover { border-color: var(--gold); color: var(--primary); }
+.step-img-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.step-preview {
+  position: relative; margin-bottom: 8px;
+  width: 100%; max-width: 200px; aspect-ratio: 4/3;
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+}
+.step-preview img { width: 100%; height: 100%; object-fit: cover; }
+.step-preview-del {
+  position: absolute; top: 6px; right: 6px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(0,0,0,.6); color: #fff; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+.step-preview-del:hover { background: var(--danger); }
+.step-text-input {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; color: var(--text);
+  font-size: 14px; font-family: inherit; line-height: 1.6; resize: vertical;
+}
+.step-text-input:focus { outline: none; border-color: var(--primary); }
+
+/* ============ 加载 ============ */
+.loading { text-align: center; padding: 40px; color: var(--text-muted); }
+
+/* ============ 食材表格 ============ */
+.ing-table { width: 100%; border-collapse: collapse; }
+.ing-table th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--border); }
+.ing-table td { padding: 4px 6px; vertical-align: middle; }
+.ing-table input { width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 6px 4px; color: var(--text); font-size: 14px; }
+.ing-table input:focus { outline: none; border-bottom-color: var(--primary); }
+.ing-table tr.merged td { padding: 2px 6px; }
+.ing-table tr.merged .ing-text { font-style: italic; color: var(--accent); font-weight: 600; border-bottom: 1px dashed var(--border); }
+.ing-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ing-check { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+.ing-check input { width: auto; border: none; }
+.field-hint { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+/* ============ 厨房工具选择（迷你工具卡多选） ============ */
+.tool-picker {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px;
+}
+.tool-pick {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  gap: 7px; padding: 12px 8px 10px; cursor: pointer; text-align: center;
+  border: 1px solid var(--border); background: var(--bg);
+  border-radius: 12px; color: var(--text-muted);
+  font-size: 12.5px; font-weight: 500; transition: all .22s ease;
+}
+.tool-ico {
+  width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; background: rgba(201,168,124,.14); color: var(--accent);
+  transition: all .22s ease;
+}
+.tool-svg { width: 22px; height: 22px; }
+.tool-name { line-height: 1.2; }
+.tool-check {
+  position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border); color: transparent;
+  display: flex; align-items: center; justify-content: center; font-size: 10px;
+  transition: all .22s ease;
+}
+.tool-pick:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.tool-pick:hover .tool-ico { background: rgba(232,86,63,.16); color: var(--primary); }
+.tool-pick.active {
+  border-color: var(--primary); color: var(--primary);
+  background: rgba(232,86,63,.08);
+  box-shadow: 0 0 0 1px var(--primary) inset;
+}
+.tool-pick.active .tool-ico { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+.tool-pick.active .tool-name { color: var(--primary); }
+.tool-pick.active .tool-check { background: var(--primary); border-color: var(--primary); color: #fff; }
+.tool-pick:active { transform: scale(.95); }
+
+/* 已选计数 */
+.tool-count { float: right; font-size: 11.5px; color: var(--primary); font-weight: 600; }
+
+/* 详情页/卡片工具标签（自绘SVG图标） */
+.tool-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(232,86,63,.12); color: var(--primary);
+  padding: 6px 12px; border-radius: 16px; font-size: 13px;
+}
+.tool-chip .tool-svg { width: 14px; height: 14px; }
+.tool-chip.mini { padding: 3px 8px; font-size: 11px; gap: 4px; }
+.tool-chip.mini .tool-svg { width: 12px; height: 12px; }
+.recipe-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 4px; }
+.empty-hint { font-size: 13px; color: var(--text-muted); padding: 6px 0; }
+
+/* ============ 桌面端适配 ============ */
+@media (min-width: 600px) {
+  #app, .tabbar { max-width: 720px; }
+  .feed-grid { grid-template-columns: repeat(3, 1fr); }
+}
